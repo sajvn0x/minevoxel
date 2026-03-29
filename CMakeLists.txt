@@ -15,6 +15,8 @@ add_executable(
 	src/glad.c
 	src/main.cpp
 	src/app.cpp
+	src/shader.cpp
+	src/camera.cpp
 )
 
 target_include_directories(minevortex PRIVATE

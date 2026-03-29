@@ -9,6 +9,7 @@
 class Shader {
    public:
     unsigned int ID;
+    Shader() {}
     Shader(const char *vert_path, const char *frag_path);
 
     void use() const;
