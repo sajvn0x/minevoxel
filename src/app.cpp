@@ -5,6 +5,9 @@
 #include <cstdlib>
 #include <iostream>
 
+#include "imgui/imgui.h"
+#include "imgui/imgui_impl_glfw.h"
+#include "imgui/imgui_impl_opengl3.h"
 #include "shader.hpp"
 
 static float vertices[] = {
@@ -71,9 +74,24 @@ App::App(const char* app_name, int width, int height)
         std::cerr << "Failed to initialize GLAD" << std::endl;
         exit(-1);
     }
+
+    // imgui
+    IMGUI_CHECKVERSION();
+    ImGui::CreateContext();
+    ImGuiIO& io = ImGui::GetIO();
+    (void)io;
+    io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
+
+    ImGui_ImplGlfw_InitForOpenGL(m_window, true);
+    ImGui_ImplOpenGL3_Init("#version 460");
 }
 
-App::~App() { glfwTerminate(); }
+App::~App() {
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
+    glfwTerminate();
+}
 
 bool App::renderloop_initialize() {
     glEnable(GL_DEPTH_TEST);
@@ -116,6 +134,14 @@ void App::renderloop() {
 
         process_input(m_window);
 
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+
+        ImGui::Begin("window");
+        ImGui::Text("hello gui");
+        ImGui::End();
+
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
@@ -133,6 +159,10 @@ void App::renderloop() {
 
         glm::mat4 model = glm::mat4(1.0f);
         m_shader.set_mat4("model", model);
+
+        // render imgui
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
         glfwSwapBuffers(m_window);
         glfwPollEvents();

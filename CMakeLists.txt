@@ -12,7 +12,19 @@ find_package(OpenGL REQUIRED)
 
 add_executable(
 	minevortex
+
+	# opengl
 	src/glad.c
+
+	# imgui
+	vendor/imgui/imgui_draw.cpp
+	vendor/imgui/imgui_impl_glfw.cpp
+	vendor/imgui/imgui_impl_opengl3.cpp
+	vendor/imgui/imgui_tables.cpp
+	vendor/imgui/imgui_widgets.cpp
+	vendor/imgui/imgui.cpp
+
+	# source
 	src/main.cpp
 	src/app.cpp
 	src/shader.cpp
