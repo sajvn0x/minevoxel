@@ -6,27 +6,41 @@
 #include <GLFW/glfw3.h>
 // clang-format on
 
+#include "camera.hpp"
 #include "shader.hpp"
+
+const unsigned int SCR_WIDTH = 800;
+const unsigned int SCR_HEIGHT = 600;
 
 class App {
    public:
-    const char* m_app_name;
-    int m_width, m_height;
-
-    Shader m_shader;
-    unsigned int VBO, VAO, EBO;
-
     App(const char* app_name, int width, int height);
     ~App();
+
     bool renderloop_initialize();
     void renderloop();
     void renderloop_exit();
 
+   private:
     static void framebuffer_size_callback(GLFWwindow* window, int width,
                                           int height);
+    void process_input(GLFWwindow* window);
+    static void mouse_callback(GLFWwindow* window, double xpos_in,
+                               double ypos_in);
+    static void scroll_callback(GLFWwindow* window, double xoffset,
+                                double yoffset);
 
-   private:
     GLFWwindow* m_window;
+    int m_width, m_height;
+    const char* m_app_name;
+    Camera m_camera;
+    Shader m_shader;
+    unsigned int VAO, VBO, EBO;
+    float m_delta_time = 0.0f;
+    float m_last_frame = 0.0f;
+    float m_last_x = SCR_WIDTH / 2.0f;
+    float m_last_y = SCR_HEIGHT / 2.0f;
+    bool m_first_mouse = true;
 };
 
 #endif  //  APP_HPP
