@@ -7,8 +7,9 @@
 // clang-format on
 
 #include "camera.hpp"
-#include "shader.hpp"
 #include "model.hpp"
+#include "shader.hpp"
+#include "text.hpp"
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -36,7 +37,9 @@ class App {
     const char* m_app_name;
     Camera m_camera;
     Shader m_shader;
-	Model m_model;
+    Shader m_text_shader;
+    Model m_model;
+    TextRenderer m_text_renderer;
     unsigned int VAO, VBO, EBO;
     unsigned int m_texture;
     float m_delta_time = 0.0f;

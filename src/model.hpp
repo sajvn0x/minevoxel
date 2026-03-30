@@ -16,7 +16,7 @@ class Model {
     std::string m_directory;
     bool gamma_correction;
 
-	Model() {}
+    Model() {}
     Model(std::string const &path, bool gamma = false);
     void draw(Shader &shader);
 

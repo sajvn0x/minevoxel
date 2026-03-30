@@ -10,6 +10,7 @@ project(minevortex LANGUAGES C CXX)
 find_package(glfw3 REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(assimp REQUIRED)
+find_package(Freetype REQUIRED)
 
 add_executable(
 	minevortex
@@ -32,11 +33,13 @@ add_executable(
 	src/camera.cpp
 	src/mesh.cpp
 	src/model.cpp
+	src/text.cpp
 )
 
 target_include_directories(minevortex PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
     ${CMAKE_CURRENT_SOURCE_DIR}/vendor
+	PRIVATE ${FREETYPE_INCLUDE_DIRS}
 )
 
 target_link_libraries(
@@ -44,5 +47,6 @@ target_link_libraries(
 	PRIVATE OpenGL::OpenGL
 	glfw
 	assimp
+	freetype
 )
 

@@ -20,7 +20,7 @@ void Mesh::draw(Shader& shader) {
     unsigned int height_nr = 1;
 
     for (unsigned int i = 0; i < m_textures.size(); ++i) {
-        glActiveTexture(GL_TEXTURE0 + 1);
+        glActiveTexture(GL_TEXTURE0 + i);
         std::string number;
         std::string name = m_textures[i].type;
         if (name == "texture_diffuse")

@@ -61,17 +61,18 @@ App::~App() {
 }
 
 bool App::renderloop_initialize() {
-	stbi_set_flip_vertically_on_load(true);
+    stbi_set_flip_vertically_on_load(true);
 
-    glEnable(GL_DEPTH_TEST);
-
-	// model
-	m_model = Model("../assets/backpack/backpack.obj");
+    // model
+    m_model = Model("../assets/backpack/backpack.obj");
 
     // shader
     m_shader = Shader("../shaders/shader.vert", "../shaders/shader.frag");
+    m_text_shader =
+        Shader("../shaders/text_vert.glsl", "../shaders/text_frag.glsl");
 
-	// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+    // text
+    m_text_renderer = TextRenderer("../assets/fonts/slider/SLIDER.ttf", 48);
 
     return false;
 }
@@ -95,9 +96,10 @@ void App::renderloop() {
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-        m_shader.use();
+        glEnable(GL_DEPTH_TEST);
+        glDisable(GL_BLEND);
 
-        // camera
+        m_shader.use();
         glm::mat4 projection = glm::perspective(
             glm::radians(m_camera.m_zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT,
             0.1f, 100.0f);
@@ -106,10 +108,24 @@ void App::renderloop() {
         m_shader.set_mat4("view", view);
         glm::mat4 model = glm::mat4(1.0f);
         m_shader.set_mat4("model", model);
+        m_model.draw(m_shader);
 
-		m_model.draw(m_shader);
+        glEnable(GL_BLEND);
+        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+        glDisable(GL_DEPTH_TEST);
+
+        m_text_shader.use();
+        glm::mat4 text_projection =
+            glm::ortho(0.0f, (float)SCR_WIDTH, 0.0f, (float)SCR_HEIGHT);
+        m_text_shader.set_mat4("projection", text_projection);
+        m_text_renderer.render_text(m_text_shader, "Hello World", 25.0f, 25.0f,
+                                    1.0f, glm::vec3(0.5f, 0.8f, 0.2f));
+
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, 0);
 
         // render imgui
+        glEnable(GL_DEPTH_TEST);
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
