@@ -36,6 +36,7 @@ class App {
     Camera m_camera;
     Shader m_shader;
     unsigned int VAO, VBO, EBO;
+    unsigned int m_texture;
     float m_delta_time = 0.0f;
     float m_last_frame = 0.0f;
     float m_last_x = SCR_WIDTH / 2.0f;
