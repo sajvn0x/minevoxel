@@ -8,6 +8,7 @@
 
 #include "camera.hpp"
 #include "shader.hpp"
+#include "model.hpp"
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -35,6 +36,7 @@ class App {
     const char* m_app_name;
     Camera m_camera;
     Shader m_shader;
+	Model m_model;
     unsigned int VAO, VBO, EBO;
     unsigned int m_texture;
     float m_delta_time = 0.0f;

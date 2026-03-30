@@ -13,55 +13,6 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb/stb_image.h"
 
-// clang-format off
-float vertices[] = {
-    // Front face (z = 0.5)
-    -0.5f, -0.5f,  0.5f,  0.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-    -0.5f,  0.5f,  0.5f,  0.0f, 1.0f,
-
-    // Back face (z = -0.5)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-     0.5f, -0.5f, -0.5f,  1.0f, 0.0f,
-     0.5f,  0.5f, -0.5f,  1.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-
-    // Left face (x = -0.5)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-    -0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-    -0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-
-    // Right face (x = 0.5)
-     0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-
-    // Top face (y = 0.5)
-    -0.5f,  0.5f, -0.5f,  0.0f, 0.0f,
-    -0.5f,  0.5f,  0.5f,  1.0f, 0.0f,
-     0.5f,  0.5f,  0.5f,  1.0f, 1.0f,
-     0.5f,  0.5f, -0.5f,  0.0f, 1.0f,
-
-    // Bottom face (y = -0.5)
-    -0.5f, -0.5f, -0.5f,  0.0f, 0.0f,
-    -0.5f, -0.5f,  0.5f,  1.0f, 0.0f,
-     0.5f, -0.5f,  0.5f,  1.0f, 1.0f,
-     0.5f, -0.5f, -0.5f,  0.0f, 1.0f
-};
-// clang-format on
-
-unsigned int indices[] = {
-    0,  1,  2,  2,  3,  0,   // front
-    4,  5,  6,  6,  7,  4,   // back
-    8,  9,  10, 10, 11, 8,   // left
-    12, 13, 14, 14, 15, 12,  // right
-    16, 17, 18, 18, 19, 16,  // top
-    20, 21, 22, 22, 23, 20   // bottom
-};
-
 App::App(const char* app_name, int width, int height)
     : m_width(width),
       m_height(height),
@@ -110,59 +61,17 @@ App::~App() {
 }
 
 bool App::renderloop_initialize() {
+	stbi_set_flip_vertically_on_load(true);
+
     glEnable(GL_DEPTH_TEST);
+
+	// model
+	m_model = Model("../assets/backpack/backpack.obj");
 
     // shader
     m_shader = Shader("../shaders/shader.vert", "../shaders/shader.frag");
 
-    glGenVertexArrays(1, &VAO);
-    glGenBuffers(1, &VBO);
-    glGenBuffers(1, &EBO);
-
-    glBindVertexArray(VAO);
-
-    glBindBuffer(GL_ARRAY_BUFFER, VBO);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices,
-                 GL_STATIC_DRAW);
-
-    // position coords
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                          (void*)0);
-    glEnableVertexAttribArray(0);
-
-    // texture coords
-    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, 5 * sizeof(float),
-                          (void*)(3 * sizeof(float)));
-    glEnableVertexAttribArray(1);
-
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-
-    // texture
-    glGenTextures(1, &m_texture);
-    glBindTexture(GL_TEXTURE_2D, m_texture);
-
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-
-    int width, height, nr_channels;
-    stbi_set_flip_vertically_on_load(true);
-    unsigned char* data = stbi_load("../assets/Texturelabs_Glass_125L.jpg",
-                                    &width, &height, &nr_channels, 0);
-    if (data) {
-        GLenum format = (nr_channels == 3) ? GL_RGB : GL_RGBA;
-        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format,
-                     GL_UNSIGNED_BYTE, data);
-        glGenerateMipmap(GL_TEXTURE_2D);
-    } else {
-        std::cerr << "Failed to load texture" << std::endl;
-    }
-    stbi_image_free(data);
+	// glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
 
     return false;
 }
@@ -188,11 +97,6 @@ void App::renderloop() {
 
         m_shader.use();
 
-        // texture
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE0, m_texture);
-        m_shader.set_int("ourTexture", 0);
-
         // camera
         glm::mat4 projection = glm::perspective(
             glm::radians(m_camera.m_zoom), (float)SCR_WIDTH / (float)SCR_HEIGHT,
@@ -203,8 +107,7 @@ void App::renderloop() {
         glm::mat4 model = glm::mat4(1.0f);
         m_shader.set_mat4("model", model);
 
-        glBindVertexArray(VAO);
-        glDrawElements(GL_TRIANGLES, 36, GL_UNSIGNED_INT, 0);
+		m_model.draw(m_shader);
 
         // render imgui
         ImGui::Render();
@@ -215,12 +118,7 @@ void App::renderloop() {
     }
 }
 
-void App::renderloop_exit() {
-    glDeleteVertexArrays(1, &VAO);
-    glDeleteBuffers(1, &VBO);
-    glDeleteBuffers(1, &EBO);
-    glDeleteProgram(m_shader.ID);
-}
+void App::renderloop_exit() {}
 
 void App::framebuffer_size_callback(GLFWwindow* window, int width, int height) {
     glViewport(0, 0, width, height);

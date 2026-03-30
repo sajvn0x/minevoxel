@@ -9,6 +9,7 @@ project(minevortex LANGUAGES C CXX)
 
 find_package(glfw3 REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(assimp REQUIRED)
 
 add_executable(
 	minevortex
@@ -29,6 +30,8 @@ add_executable(
 	src/app.cpp
 	src/shader.cpp
 	src/camera.cpp
+	src/mesh.cpp
+	src/model.cpp
 )
 
 target_include_directories(minevortex PRIVATE
@@ -40,5 +43,6 @@ target_link_libraries(
 	minevortex
 	PRIVATE OpenGL::OpenGL
 	glfw
+	assimp
 )
 
