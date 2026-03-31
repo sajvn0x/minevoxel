@@ -34,6 +34,7 @@ add_executable(
 	src/mesh.cpp
 	src/model.cpp
 	src/text.cpp
+	src/cube.cpp
 )
 
 target_include_directories(minevortex PRIVATE

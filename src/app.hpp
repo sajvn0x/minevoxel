@@ -7,6 +7,7 @@
 // clang-format on
 
 #include "camera.hpp"
+#include "cube.hpp"
 #include "model.hpp"
 #include "shader.hpp"
 #include "text.hpp"
@@ -39,6 +40,7 @@ class App {
     Shader m_shader;
     Shader m_text_shader;
     Model m_model;
+    Cube m_cube;
     TextRenderer m_text_renderer;
     unsigned int VAO, VBO, EBO;
     unsigned int m_texture;

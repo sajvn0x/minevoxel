@@ -63,11 +63,10 @@ App::~App() {
 bool App::renderloop_initialize() {
     stbi_set_flip_vertically_on_load(true);
 
-    // model
-    m_model = Model("../assets/backpack/backpack.obj");
+	m_cube.load();
 
     // shader
-    m_shader = Shader("../shaders/shader.vert", "../shaders/shader.frag");
+    m_shader = Shader("../shaders/cube_vert.glsl", "../shaders/cube_frag.glsl");
     m_text_shader =
         Shader("../shaders/text_vert.glsl", "../shaders/text_frag.glsl");
 
@@ -90,7 +89,7 @@ void App::renderloop() {
         ImGui::NewFrame();
 
         ImGui::Begin("window");
-        ImGui::Text("hello gui");
+        ImGui::Text("hello");
         ImGui::End();
 
         glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
@@ -108,7 +107,7 @@ void App::renderloop() {
         m_shader.set_mat4("view", view);
         glm::mat4 model = glm::mat4(1.0f);
         m_shader.set_mat4("model", model);
-        m_model.draw(m_shader);
+        m_cube.draw(m_shader);
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
