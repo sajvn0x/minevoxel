@@ -63,15 +63,10 @@ App::~App() {
 bool App::renderloop_initialize() {
     stbi_set_flip_vertically_on_load(true);
 
-	m_cube.load();
+    m_cube.load();
 
     // shader
     m_shader = Shader("../shaders/cube_vert.glsl", "../shaders/cube_frag.glsl");
-    m_text_shader =
-        Shader("../shaders/text_vert.glsl", "../shaders/text_frag.glsl");
-
-    // text
-    m_text_renderer = TextRenderer("../assets/fonts/slider/SLIDER.ttf", 48);
 
     return false;
 }
@@ -88,11 +83,16 @@ void App::renderloop() {
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
 
-        ImGui::Begin("window");
-        ImGui::Text("hello");
+        ImGuiColorEditFlags flags = ImGuiColorEditFlags_NoSmallPreview |
+                                    ImGuiColorEditFlags_NoInputs |
+                                    ImGuiColorEditFlags_NoAlpha;
+
+        ImGui::Begin("debug");
+        ImGui::Checkbox("lines", &IS_LINE);
+        ImGui::ColorPicker4("Bg Color", (float*)&m_bg_color, flags);
         ImGui::End();
 
-        glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
+        glClearColor(m_bg_color.x, m_bg_color.y, m_bg_color.z, m_bg_color.w);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
         glEnable(GL_DEPTH_TEST);
@@ -105,20 +105,31 @@ void App::renderloop() {
         m_shader.set_mat4("projection", projection);
         glm::mat4 view = m_camera.get_view_matrix();
         m_shader.set_mat4("view", view);
-        glm::mat4 model = glm::mat4(1.0f);
-        m_shader.set_mat4("model", model);
-        m_cube.draw(m_shader);
+        m_shader.set_vec3("color",
+                          glm::vec3(rand() % 256, rand() % 256, rand() % 256));
+
+        if (IS_LINE) {
+            glPolygonMode(GL_FRONT_AND_BACK, GL_LINE);
+        } else {
+            glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
+        }
+
+        for (int x = 0; x < 32; x++) {
+            for (int y = 0; y < 32; y++) {
+                for (int z = 0; z < 32; z++) {
+                    glm::mat4 model = glm::mat4(1.0f);
+                    model = glm::scale(model, glm::vec3(0.1f));
+
+                    model = glm::translate(model, glm::vec3(x, y, z));
+                    m_shader.set_mat4("model", model);
+                    m_cube.draw(m_shader);
+                }
+            }
+        }
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
         glDisable(GL_DEPTH_TEST);
-
-        m_text_shader.use();
-        glm::mat4 text_projection =
-            glm::ortho(0.0f, (float)SCR_WIDTH, 0.0f, (float)SCR_HEIGHT);
-        m_text_shader.set_mat4("projection", text_projection);
-        m_text_renderer.render_text(m_text_shader, "Hello World", 25.0f, 25.0f,
-                                    1.0f, glm::vec3(0.5f, 0.8f, 0.2f));
 
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, 0);

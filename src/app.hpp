@@ -8,6 +8,7 @@
 
 #include "camera.hpp"
 #include "cube.hpp"
+#include "imgui/imgui.h"
 #include "model.hpp"
 #include "shader.hpp"
 #include "text.hpp"
@@ -49,6 +50,11 @@ class App {
     float m_last_x = SCR_WIDTH / 2.0f;
     float m_last_y = SCR_HEIGHT / 2.0f;
     bool m_first_mouse = true;
+
+    ImVec4 m_bg_color = ImVec4(0.0f, 0.0f, 0.0f, 1.0f);
+
+    bool IS_LINE = false;
+    bool IS_CUBE = false;
 };
 
 #endif  //  APP_HPP
