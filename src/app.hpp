@@ -4,6 +4,7 @@
 // clang-format off
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <vector>
 // clang-format on
 
 #include "camera.hpp"
@@ -12,6 +13,11 @@
 #include "model.hpp"
 #include "shader.hpp"
 #include "text.hpp"
+
+struct TerrainVertex {
+    glm::vec3 position;
+    glm::vec2 tex_coord;
+};
 
 const unsigned int SCR_WIDTH = 800;
 const unsigned int SCR_HEIGHT = 600;
@@ -55,6 +61,11 @@ class App {
 
     bool IS_LINE = false;
     bool IS_CUBE = false;
+
+    // terrain
+    std::vector<TerrainVertex> terrain_vertices;
+    std::vector<unsigned int> terrain_indices;
+    unsigned int terrain_texture;
 };
 
 #endif  //  APP_HPP

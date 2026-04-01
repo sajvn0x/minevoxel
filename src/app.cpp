@@ -60,13 +60,101 @@ App::~App() {
     glfwTerminate();
 }
 
+float get_height(float x, float z) {
+    return std::sin(x * 0.1f) * std::cos(z * 0.1f) * 3.0f;
+}
+
+void generate_terrain(int width, int depth, float step,
+                      std::vector<TerrainVertex>& vertices,
+                      std::vector<unsigned int>& indices) {
+    vertices.clear();
+    indices.clear();
+
+    for (int z = 0; z < depth; ++z) {
+        for (int x = 0; x < width; ++x) {
+            float x_pos = x * step;
+            float z_pos = z * step;
+            float y_pos = get_height(x_pos, z_pos);
+
+            float u = (float)x / (width - 1);
+            float v = (float)z / (depth - 1);
+
+            vertices.push_back({glm::vec3(x_pos, y_pos, z_pos), glm::vec2(u, v)});
+        }
+    }
+
+    for (int z = 0; z < depth - 1; ++z) {
+        for (int x = 0; x < width - 1; ++x) {
+            unsigned int top_left = z * width + x;
+            unsigned int top_right = top_left + 1;
+            unsigned int bottom_left = (z + 1) * width + x;
+            unsigned int bottom_right = bottom_left + 1;
+
+            indices.push_back(top_left);
+            indices.push_back(bottom_left);
+            indices.push_back(bottom_right);
+
+            indices.push_back(top_left);
+            indices.push_back(bottom_right);
+            indices.push_back(top_right);
+        }
+    }
+}
+
 bool App::renderloop_initialize() {
     stbi_set_flip_vertically_on_load(true);
 
-    m_cube.load();
-
     // shader
     m_shader = Shader("../shaders/cube_vert.glsl", "../shaders/cube_frag.glsl");
+
+    glGenTextures(1, &terrain_texture);
+    glBindTexture(GL_TEXTURE_2D, terrain_texture);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER,
+                    GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    int width, height, nr_channels;
+    unsigned char* data = stbi_load("../assets/textures/coast_sand_rocks.jpg", &width,
+                                    &height, &nr_channels, 0);
+    if (data) {
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB,
+                     GL_UNSIGNED_BYTE, data);
+        glGenerateMipmap(GL_TEXTURE_2D);
+    } else {
+        std::cerr << "Failed to load texture" << std::endl;
+    }
+    stbi_image_free(data);
+
+    generate_terrain(256, 256, 0.5, terrain_vertices, terrain_indices);
+
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+    glGenBuffers(1, &EBO);
+
+    glBindVertexArray(VAO);
+
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER,
+                 terrain_vertices.size() * sizeof(TerrainVertex),
+                 terrain_vertices.data(), GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER,
+                 terrain_indices.size() * sizeof(unsigned int),
+                 terrain_indices.data(), GL_STATIC_DRAW);
+
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
+                          (void*)0);
+    glEnableVertexAttribArray(0);
+
+    glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(TerrainVertex),
+                          (void*)offsetof(TerrainVertex, tex_coord));
+    glEnableVertexAttribArray(1);
+
+    glBindVertexArray(0);
 
     return false;
 }
@@ -105,6 +193,9 @@ void App::renderloop() {
         m_shader.set_mat4("projection", projection);
         glm::mat4 view = m_camera.get_view_matrix();
         m_shader.set_mat4("view", view);
+        glm::mat4 model = glm::mat4(1.0f);
+        m_shader.set_mat4("model", model);
+
         m_shader.set_vec3("color",
                           glm::vec3(rand() % 256, rand() % 256, rand() % 256));
 
@@ -114,18 +205,15 @@ void App::renderloop() {
             glPolygonMode(GL_FRONT_AND_BACK, GL_FILL);
         }
 
-        for (int x = 0; x < 32; x++) {
-            for (int y = 0; y < 32; y++) {
-                for (int z = 0; z < 32; z++) {
-                    glm::mat4 model = glm::mat4(1.0f);
-                    model = glm::scale(model, glm::vec3(0.1f));
+        m_shader.set_int("terrainTexture", 0);
 
-                    model = glm::translate(model, glm::vec3(x, y, z));
-                    m_shader.set_mat4("model", model);
-                    m_cube.draw(m_shader);
-                }
-            }
-        }
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, terrain_texture);
+
+        glBindVertexArray(VAO);
+        glDrawElements(GL_TRIANGLES, terrain_indices.size(), GL_UNSIGNED_INT,
+                       0);
+        glBindVertexArray(0);
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

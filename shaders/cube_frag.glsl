@@ -1,10 +1,12 @@
 #version 460 core
 
-in vec3 vColor;
+in vec2 TexCoord;
 
 out vec4 FragColor;
 
+uniform sampler2D terrainTexture;
+
 void main() {
-    FragColor = vec4(vColor, 1.0);
+	FragColor = texture(terrainTexture, TexCoord);
 }
 
